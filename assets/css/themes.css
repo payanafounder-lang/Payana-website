@@ -19,9 +19,14 @@
 /* The photo behind everything. Fixed layer so it also works on iPhone. */
 :root[data-theme="glass"] body{background:transparent; text-shadow:0 1px 3px rgba(0,0,0,.35)}
 :root[data-theme="glass"] body::after{content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-  background:
-    linear-gradient(180deg, rgba(24,12,8,.50) 0%, rgba(24,12,8,.22) 40%, rgba(24,12,8,.50) 100%),
-    url("../../img/6044.webp") center/cover no-repeat, #3a2418}
+  background-color:#2A1F2E; background-position:center; background-size:cover; background-repeat:no-repeat;
+  background-image:linear-gradient(180deg, rgba(24,12,8,.50) 0%, rgba(24,12,8,.22) 40%, rgba(24,12,8,.50) 100%), url("../../img/bg/glass-hills.svg")}
+/* Five illustrated backgrounds (vector, sharp at any size). Lighter scenes get a slightly deeper shade for readable text. */
+:root[data-theme="glass"][data-glass-bg="beach"] body::after{background-image:linear-gradient(180deg, rgba(24,12,8,.40) 0%, rgba(24,12,8,.15) 40%, rgba(24,12,8,.45) 100%), url("../../img/bg/glass-beach.svg")}
+:root[data-theme="glass"][data-glass-bg="mountains"] body::after{background-image:linear-gradient(180deg, rgba(10,14,30,.30) 0%, rgba(10,14,30,.10) 40%, rgba(10,14,30,.40) 100%), url("../../img/bg/glass-mountains.svg")}
+:root[data-theme="glass"][data-glass-bg="backwaters"] body::after{background-image:linear-gradient(180deg, rgba(40,24,8,.55) 0%, rgba(40,24,8,.32) 40%, rgba(24,12,8,.50) 100%), url("../../img/bg/glass-backwaters.svg")}
+:root[data-theme="glass"][data-glass-bg="night"] body::after{background-image:linear-gradient(180deg, rgba(5,6,20,.20) 0%, rgba(5,6,20,.05) 40%, rgba(5,6,20,.30) 100%), url("../../img/bg/glass-night.svg")}
+:root[data-theme="glass"][data-glass-bg="hills"] body::after{background-image:linear-gradient(180deg, rgba(30,20,10,.58) 0%, rgba(30,20,10,.34) 40%, rgba(24,12,8,.50) 100%), url("../../img/bg/glass-hills.svg")}
 
 /* Frosted surfaces: cards, menus, bars and sheets */
 :root[data-theme="glass"] :is(.card,.side,.topbar,.tabbar,.sheet,.msheet,.mmenu,.pub-h,.band,.bb .t){
@@ -67,7 +72,24 @@
 .ap-opt:has(input:checked) .ap-tick{opacity:1; transform:none}
 .ap-mini{aspect-ratio:4/3; border-radius:12px; overflow:hidden; border:1px solid rgba(0,0,0,.14); position:relative}
 .ap-mini svg{width:100%; height:100%; display:block}
-.ap-mini.glass{background:url("../../img/6044.webp") center/cover}
+.ap-mini.glass{background:#2A1F2E center/cover no-repeat url("../../img/bg/glass-hills.svg")}
+:root[data-glass-bg="beach"] .ap-mini.glass{background-image:url("../../img/bg/glass-beach.svg")}
+:root[data-glass-bg="mountains"] .ap-mini.glass{background-image:url("../../img/bg/glass-mountains.svg")}
+:root[data-glass-bg="backwaters"] .ap-mini.glass{background-image:url("../../img/bg/glass-backwaters.svg")}
+:root[data-glass-bg="night"] .ap-mini.glass{background-image:url("../../img/bg/glass-night.svg")}
+/* Liquid Glass background picker */
+.ap-bgs{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; border:0; margin:0; padding:0}
+.ap-bgs legend{padding:0; margin-bottom:10px; font-weight:700; font-size:15px}
+.ap-bg{position:relative; display:grid; gap:6px; cursor:pointer; font-size:13px; font-weight:600; color:var(--fg)}
+.ap-bg input{position:absolute; opacity:0; pointer-events:none}
+.ap-bg img{width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:12px; border:2px solid transparent; display:block; transition:transform .2s, border-color .2s}
+.ap-bg:hover img{transform:translateY(-2px)}
+.ap-bg:has(input:checked) img{border-color:var(--terra); box-shadow:0 0 0 3px rgba(196,85,45,.3)}
+.ap-bg:has(input:focus-visible) img{outline:3px solid var(--sun); outline-offset:2px}
+.ap-bg:has(input:checked)::after{content:"✓"; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:var(--terra); color:#FBF3E6; display:grid; place-items:center; font-size:12px}
+.ap-bgs-box{padding-top:14px; border-top:1px solid var(--line)}
+@media (max-width:600px){.ap-bgs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.ap-bg img{transition:none}}
 .setrow.is-off{opacity:.5}
 @media (max-width:600px){
   .ap-opts{grid-template-columns:1fr}
