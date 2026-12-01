@@ -2,7 +2,7 @@
    Team change (24 Nov): photos AND videos (up to 10). Before publishing, swipe through them,
    edit each one (crop, rotate, adjust, filters; trim videos) and preview the finished post.
    Demo: nothing is uploaded; files stay on this page only. */
-const CTYPES=[['Photo','photo'],['Trip story','book'],['Looking for companions','users']]; // 28 Nov: "Travel tip" removed
+const CTYPES=[['Photo','photo'],['Story','book'],['Looking for companions','users']]; // 28 Nov: "Travel tip" removed
 let ctype='Photo', cmedia=[], ctags=[];
 function create(){
   cmedia=[]; ctags=[]; if(!CTYPES.some(([l])=>l===ctype)) ctype='Photo';
