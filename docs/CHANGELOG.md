@@ -169,3 +169,14 @@ Every page (126) opened at 320, 360, 412, 768, 1024 and 1440 px, and every butto
 - Demo: nobody is notified. Live: tagged and mentioned people should get a notification, and the server should check blocks and privacy settings again.
 - Team change: the three post-type tiles (Photo, Trip story, Looking for companions) are now **exactly the same size** on every screen: one row of three equal tiles, same height, icons and labels centred, no stretching. Before, the grid still had four columns (an empty gap on desktop, and the third tile dropped to its own row on phones). Code: `.types` in `assets/css/app.css`.
 - Code: new `components/mentions.js`; `views/create-post.js`, `views/feed.js`, `views/post.js`, `components/media.js` (Edit post), `components/stories.js`, `views/story.js`; styles at the end of `assets/css/pages.css`. Asset versions bumped to `?v=20261128b`.
+
+## Profile banner: photo, GIF or 10-second video — 1 December 2026
+- Team change: the **banner above the profile photo** can now be a **photo, a GIF or a 10-second video**. Edit profile › Change banner accepts JPG/PNG/WebP, GIF, and MP4 / MOV / WebM.
+  - **Photo:** same crop editor as before (3:1).
+  - **GIF:** "Position your GIF": drag up or down to choose what shows. Plays on a loop.
+  - **Video:** "Choose your 10 seconds": a start slider and timeline; a longer video plays only the chosen 10 seconds, a shorter one loops in full. Drag up or down to position.
+- Video banners **play by themselves, always silent**, looping the chosen 10 seconds, on the profile, in the Edit profile preview and in the picker. There's **no play/pause button**, and sound can't be turned on. They pause only while scrolled off-screen. If a phone blocks autoplay (iPhone Low Power Mode), the video starts at the first touch or scroll.
+- Edit profile shows a small "GIF" or "Video" label on the banner preview and a hint under the photo tip. Reset goes back to the default banner.
+- Demo limits: video 100 MB, GIF 15 MB. GIFs and videos are kept in this browser only (IndexedDB); photos stay in the user record as before.
+- Live: upload to storage; on the server remove the audio track, cut to the chosen 10 s, convert to MP4 (H.264, ~720p) with a poster frame, convert GIFs to MP4/WebP, and run banners through the same moderation as posts.
+- Code: new `components/banner.js`; `views/profile.js`, `views/settings.js` (Edit profile); styles at the end of `assets/css/pages.css` and `.pcover` in `assets/css/app.css`. Asset versions bumped to `?v=20261201a`.
