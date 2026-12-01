@@ -40,7 +40,7 @@ bind.settings=()=>{
     if(e.target.closest('[data-dl]')) demoToast('no data was exported. In the real app we email you a download link.');
     SET_CLICK.forEach(h=>h(e,draw));
   });
-  v.addEventListener('change',e=>{if(e.target.closest('.setrow')&&e.target.type==='checkbox') demoToast('setting changed on this page only')});
+  v.addEventListener('change',e=>{if(e.target.closest('.setrow')&&e.target.type==='checkbox'&&!e.target.closest('[data-ap]')) demoToast('setting changed on this page only')});
   v.addEventListener('submit',e=>{
     if(e.target.id==='ecf'){e.preventDefault(); const name=$('#ec-name').value.trim(), rel=$('#ec-rel').value, ph=$('#ec-phone').value.replace(/[\s-]/g,'').replace(/^(\+91|0)/,''), err=$('#ecerr');
       if(name.length<2){err.textContent='Add their name.'; err.hidden=false; return}

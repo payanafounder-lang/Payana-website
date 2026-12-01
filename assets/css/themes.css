@@ -1,0 +1,76 @@
+/* Appearance modes (Settings › Appearance): Dark, Light, Liquid Glass.
+   Dark and Light reuse the colour tokens in base.css (data-theme="dark" / "light").
+   Liquid Glass (data-theme="glass") puts see-through frosted panels over a travel photo.
+   "Reduce transparency" (data-glass="solid") makes the glass panels solid for easier reading. */
+
+/* ---------- Liquid Glass tokens ---------- */
+:root[data-theme="glass"]{
+  color-scheme:dark;
+  --bg:#2A1A13;                               /* used as solid ink-on-light in a few places */
+  --surface:rgba(38,22,15,.30); --surface-2:rgba(255,248,238,.12);
+  --fg:#FFF8EE; --muted:rgba(255,248,238,.80); --line:rgba(255,248,238,.26);
+  --chip:rgba(255,248,238,.14); --accent:#FFB08A;
+  --ok-bg:rgba(31,77,58,.55); --ok-fg:#C9F0D5; --warn-bg:rgba(122,78,0,.5); --warn-fg:#FFE09A; --bad-bg:rgba(138,46,14,.5); --bad-fg:#FFC4AA;
+  --glass-solid:rgba(38,22,15,.78);
+  --blur:blur(22px) saturate(165%);
+  --rim:inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(255,255,255,.08), 0 18px 44px -18px rgba(10,4,2,.55);
+}
+
+/* The photo behind everything. Fixed layer so it also works on iPhone. */
+:root[data-theme="glass"] body{background:transparent; text-shadow:0 1px 3px rgba(0,0,0,.35)}
+:root[data-theme="glass"] body::after{content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    linear-gradient(180deg, rgba(24,12,8,.50) 0%, rgba(24,12,8,.22) 40%, rgba(24,12,8,.50) 100%),
+    url("../../img/6044.webp") center/cover no-repeat, #3a2418}
+
+/* Frosted surfaces: cards, menus, bars and sheets */
+:root[data-theme="glass"] :is(.card,.side,.topbar,.tabbar,.sheet,.msheet,.mmenu,.pub-h,.band,.bb .t){
+  -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur);
+  background-image:linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.03) 45%, rgba(255,255,255,.07));
+  border-color:var(--line); box-shadow:var(--rim)}
+:root[data-theme="glass"] :is(.side,.topbar,.tabbar){background-color:rgba(38,22,15,.22); box-shadow:none}
+:root[data-theme="glass"] .side{border-right-color:var(--line)}
+/* nested cards shouldn't stack blur on blur */
+:root[data-theme="glass"] .card .card{-webkit-backdrop-filter:none; backdrop-filter:none; background-image:none; box-shadow:none; background-color:var(--surface-2)}
+:root[data-theme="glass"] .card{text-shadow:0 1px 2px rgba(0,0,0,.18)}
+:root[data-theme="glass"] .tabbar{background-color:rgba(38,22,15,.58)}
+
+/* Items that used --fg / --bg as a solid pill */
+:root[data-theme="glass"] .side a.on{background:rgba(255,248,238,.92); color:#2A1A13}
+:root[data-theme="glass"] .side a.sidesearch{background:rgba(255,248,238,.10)}
+:root[data-theme="glass"] .modal{background:rgba(20,12,7,.35)}
+:root[data-theme="glass"] .btn-primary{background:rgba(196,85,45,.88); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 10px 30px -12px rgba(196,85,45,.8)}
+:root[data-theme="glass"] input:not([type=checkbox]):not([type=radio]),:root[data-theme="glass"] textarea,:root[data-theme="glass"] select{background-color:rgba(255,248,238,.10); color:var(--fg)}
+:root[data-theme="glass"] ::placeholder{color:rgba(255,248,238,.6)}
+
+/* Reduce transparency: same colours, solid panels, no blur */
+:root[data-theme="glass"][data-glass="solid"]{--surface:#2B1B13; --surface-2:#36241A; --chip:#3A281D}
+:root[data-theme="glass"][data-glass="solid"] :is(.card,.side,.topbar,.tabbar,.sheet,.msheet,.mmenu,.pub-h,.band,.bb .t){
+  -webkit-backdrop-filter:none; backdrop-filter:none; background-image:none; background-color:var(--surface)}
+:root[data-theme="glass"][data-glass="solid"] :is(.card,.side,.topbar,.tabbar){text-shadow:none}
+
+/* Browsers without blur support: make glass readable anyway */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root[data-theme="glass"]{--surface:rgba(38,22,15,.86)}}
+
+/* ---------- Settings › Appearance ---------- */
+.ap-opts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; border:0; margin:0; padding:0}
+.ap-opt{position:relative; display:grid; gap:10px; padding:10px 10px 14px; border-radius:18px; border:1.5px solid var(--line); background:var(--surface-2); cursor:pointer; transition:border-color .2s, transform .2s}
+.ap-opt:hover{transform:translateY(-2px)}
+.ap-opt input{position:absolute; opacity:0; pointer-events:none}
+.ap-opt:has(input:checked){border-color:var(--terra); box-shadow:0 0 0 3px rgba(196,85,45,.28)}
+.ap-opt:has(input:focus-visible){outline:3px solid var(--sun); outline-offset:3px}
+.ap-opt b{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px}
+.ap-opt small{display:block; color:var(--muted); font-size:13.5px; line-height:1.4}
+.ap-new{font:700 11px/1 var(--f-body); padding:4px 8px; border-radius:999px; background:var(--terra); color:#FBF3E6}
+.ap-tick{position:absolute; top:16px; right:16px; width:24px; height:24px; border-radius:50%; background:var(--terra); color:#FBF3E6; display:grid; place-items:center; font-size:13px; opacity:0; transform:scale(.6); transition:.2s}
+.ap-opt:has(input:checked) .ap-tick{opacity:1; transform:none}
+.ap-mini{aspect-ratio:4/3; border-radius:12px; overflow:hidden; border:1px solid rgba(0,0,0,.14); position:relative}
+.ap-mini svg{width:100%; height:100%; display:block}
+.ap-mini.glass{background:url("../../img/6044.webp") center/cover}
+.setrow.is-off{opacity:.5}
+@media (max-width:600px){
+  .ap-opts{grid-template-columns:1fr}
+  .ap-opt{grid-template-columns:96px minmax(0,1fr); align-items:center; padding:10px 44px 10px 10px}
+  .ap-tick{top:50%; margin-top:-12px; right:14px}}
+@media (prefers-reduced-motion:reduce){.ap-opt,.ap-tick{transition:none}}

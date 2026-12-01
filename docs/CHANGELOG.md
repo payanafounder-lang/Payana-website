@@ -180,3 +180,13 @@ Every page (126) opened at 320, 360, 412, 768, 1024 and 1440 px, and every butto
 - Demo limits: video 100 MB, GIF 15 MB. GIFs and videos are kept in this browser only (IndexedDB); photos stay in the user record as before.
 - Live: upload to storage; on the server remove the audio track, cut to the chosen 10 s, convert to MP4 (H.264, ~720p) with a poster frame, convert GIFs to MP4/WebP, and run banners through the same moderation as posts.
 - Code: new `components/banner.js`; `views/profile.js`, `views/settings.js` (Edit profile); styles at the end of `assets/css/pages.css` and `.pcover` in `assets/css/app.css`. Asset versions bumped to `?v=20261201a`.
+
+## Appearance modes: Dark, Light and Liquid Glass — 1 December 2026
+- New **Settings › Appearance** section (after Privacy & safety) with three optional modes, each with a small preview:
+  - **Dark**: the current look. This is now the **default for everyone** (before, the site followed the phone's light/dark setting).
+  - **Light**: the cream daytime look.
+  - **Liquid Glass**: see-through frosted panels (menu, cards, top bar, tab bar, sheets) over a travel photo (`img/6044.webp`), with a light edge on each panel. Text sitting on the photo gets a soft shadow so it stays readable.
+- **Reduce transparency** toggle (Liquid Glass only) makes the panels solid for easier reading. Browsers without blur support get solid panels automatically.
+- The mode applies straight away, before the page draws (no flash of the wrong colours), and is remembered in this browser. Live: also save it to the user's account so it follows them across devices.
+- Test Liquid Glass on mid-range Android phones before launch: the blur makes the phone do more work.
+- Code: new `assets/css/themes.css`, `assets/js/core/theme.js` (loaded in `<head>`), `assets/js/views/settings-appearance.js`; one-line change in `views/settings.js` so the toggle doesn't show the generic "setting changed" message. New files use `?v=20261201b`.
