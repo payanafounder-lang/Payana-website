@@ -81,11 +81,11 @@ function editprofile(){
    <div class="ep-wrap">`+EP_FORM(u,P,pace)+`</div>`;
 }
 const EP_FORM=(u,P,pace)=>`<form class="card sec" id="editf">
-     <div class="ep-media"><div class="ep-cover" id="ep-cover" role="button" tabindex="0" aria-label="Change banner"><img id="ep-cimg" src="${src(u.cover||P.cover)}" alt="Banner preview">
-       <button type="button" class="ep-pill ep-crst" id="ep-crm"${u.cover?'':' hidden'}>Reset</button><span class="ep-pill ep-cchg">${I('photo')}Change banner</span><input type="file" id="ep-cfile" accept="image/*" hidden></div>
+     <div class="ep-media"><div class="ep-cover" id="ep-cover" role="button" tabindex="0" aria-label="Change banner"><div class="ep-cmed" id="ep-cmed"></div>
+       <button type="button" class="ep-pill ep-crst" id="ep-crm"${u.cover?'':' hidden'}>Reset</button><span class="ep-pill ep-cchg">${I('photo')}Change banner</span><span class="ep-ckind" id="ep-ckind" hidden></span><input type="file" id="ep-cfile" accept="image/*,video/mp4,video/quicktime,video/webm,.mov,.m4v" hidden></div>
       <div class="ep-avrow"><button type="button" class="ep-av" id="ep-av" aria-label="Change profile photo"></button>
        <div class="ep-avtxt"><div class="ep-avacts"><label class="linkbtn" for="ep-pfile" id="ep-plab">${u.photo?'Change photo':'Add profile photo'}</label><input type="file" id="ep-pfile" accept="image/*" hidden><button type="button" class="linkbtn ep-rm" id="ep-prm"${u.photo?'':' hidden'}>Remove</button></div>
-        <small class="hint">Use a clear photo of your face. It helps travellers trust who they're meeting.</small></div></div></div>
+        <small class="hint">Use a clear photo of your face. It helps travellers trust who they're meeting.</small><small class="hint ep-chint">Banner: a photo, a GIF or a 10-second video. Videos play by themselves on a loop, with no sound.</small></div></div></div>
      <div class="row2"><label class="in" for="ep-name">Full name<input id="ep-name" value="${esc(u.name)}" autocomplete="name"></label>
       <label class="in" for="ep-user">Username<input id="ep-user" value="@${esc(u.name.toLowerCase().replace(/\s+/g,'.'))}"></label></div>
      <div class="row2"><label class="in" for="ep-city">City<input id="ep-city" value="Bengaluru"></label>
@@ -103,10 +103,18 @@ function cropImage(file,w,h,cb){if(!file||!file.type.startsWith('image/')){toast
     let sw=img.width, sh=sw*h/w; if(sh>img.height){sh=img.height; sw=sh*w/h}
     c.getContext('2d').drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,w,h); cb(c.toDataURL('image/jpeg',.82))}; img.src=r.result}; r.readAsDataURL(file)}
 const initials=n=>String(n||'You').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase();
-bind.editprofile=()=>{const v=$('#view'), u0=me(); let photo=u0.photo||null, cover=u0.cover||null;
+bind.editprofile=()=>{const v=$('#view'), u0=me(); let photo=u0.photo||null, cover=(u0.coverKind&&u0.coverKind!=='img')?null:(u0.cover||null);
+  // Banner (1 Dec): photo, GIF or 10-second silent video. Helpers in components/banner.js.
+  let ban={kind:u0.coverKind||'img', y:u0.coverY??50, start:u0.coverStart||0, blob:null, url:null, changed:false};
   const drawAv=()=>{$('#ep-av').innerHTML=(photo?`<img src="${photo}" alt="">`:esc(initials($('#ep-name').value||u0.name)))+`<span class="ep-cam" aria-hidden="true">${I('photo')}</span>`; $('#ep-prm').hidden=!photo; $('#ep-plab').textContent=photo?'Change photo':'Add profile photo'};
-  const drawCov=()=>{$('#ep-cimg').src=src(cover||S.profile.cover); $('#ep-crm').hidden=!cover};
-  drawAv();
+  const drawCov=async()=>{const box=$('#ep-cmed'); if(!box) return; let h;
+    if(ban.kind==='img') h=`<img src="${src(cover||S.profile.cover)}" alt="Banner preview">`;
+    else {const url=ban.url||await bannerURL(u0); h=url?banMedia(ban,url):`<img src="${src(S.profile.cover)}" alt="Banner preview">`}
+    if(!box.isConnected) return; box.innerHTML=h; const bv=box.querySelector('video'); if(bv) wireBanVid(bv);
+    $('#ep-crm').hidden=!(cover||ban.kind!=='img');
+    const k=$('#ep-ckind'); k.hidden=ban.kind==='img'; k.innerHTML=ban.kind==='vid'?`${I('mute')}Video`:ban.kind==='gif'?'GIF':''};
+  const pend=(kind,f,url,r)=>{if(ban.url&&ban.url!==url&&ban.url!==BAN.url) URL.revokeObjectURL(ban.url); ban={kind,y:r.y,start:r.start||0,blob:f,url,changed:true}; cover=null; drawCov()};
+  drawAv(); drawCov();
   $('#ep-av').onclick=()=>$('#ep-pfile').click();
   $('#ep-prm').onclick=()=>{photo=null; $('#ep-pfile').value=''; drawAv()};
   $('#ep-name').addEventListener('input',()=>{if(!photo) drawAv()});
@@ -116,17 +124,37 @@ bind.editprofile=()=>{const v=$('#view'), u0=me(); let photo=u0.photo||null, cov
   $('#ep-pfile').onchange=e=>pick(e,1,[400,400],'Profile photo',d=>{photo=d; drawAv()});
   $('#ep-cover').onclick=e=>{if(e.target.closest('#ep-crm')) return; $('#ep-cfile').click()};
   $('#ep-cover').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.id==='ep-cover'){e.preventDefault(); $('#ep-cfile').click()}};
-  $('#ep-crm').onclick=()=>{cover=null; $('#ep-cfile').value=''; drawCov()};
-  $('#ep-cfile').onchange=e=>pick(e,3,[1200,400],'Position your banner',d=>{cover=d; drawCov()});
+  $('#ep-crm').onclick=()=>{cover=null; $('#ep-cfile').value=''; ban={kind:'img',y:50,start:0,blob:null,url:null,changed:true}; drawCov()};
+  $('#ep-cfile').onchange=async e=>{const f=e.target.files[0]; if(!f) return;
+    const isVid=f.type.startsWith('video/')||/\.(mp4|mov|webm|m4v)$/i.test(f.name), isGif=f.type==='image/gif'||/\.gif$/i.test(f.name);
+    if(!isVid&&!isGif) return pick(e,3,[1200,400],'Position your banner',d=>{cover=d; ban={kind:'img',y:50,start:0,blob:null,url:null,changed:true}; drawCov()});
+    e.target.value='';
+    if(isVid){if(f.size>100*1024*1024){toast('That video is over 100 MB. Try a shorter clip.'); return}
+      const vd=await loadVid(f); if(!vd){toast("Couldn't play that video here. Try an MP4."); return}
+      if(!(vd.dur>=1)){URL.revokeObjectURL(vd.s); toast('That video is too short. Use at least 1 second.'); return}
+      openBannerPicker({kind:'vid',url:vd.s,dur:vd.dur},r=>pend('vid',f,vd.s,r)); return}
+    if(f.size>15*1024*1024){toast('That GIF is over 15 MB. Try a smaller one.'); return}
+    const url=URL.createObjectURL(f), ok=await new Promise(res=>{const im=new Image(); im.onload=()=>res(true); im.onerror=()=>res(false); im.src=url});
+    if(!ok){URL.revokeObjectURL(url); toast("Couldn't open that GIF."); return}
+    openBannerPicker({kind:'gif',url},r=>pend('gif',f,url,r))};
+  addEventListener('hashchange',()=>{if(ban.url&&ban.url!==BAN.url) URL.revokeObjectURL(ban.url)},{once:true});
   v.addEventListener('click',e=>{
     const p=e.target.closest('[data-eppace]'); if(p){$$('[data-eppace]').forEach(x=>x.setAttribute('aria-pressed',x===p)); return}
     const i=e.target.closest('[data-epint]'); if(i){i.setAttribute('aria-pressed',i.getAttribute('aria-pressed')!=='true'); return}
   });
-  v.addEventListener('submit',e=>{
+  v.addEventListener('submit',async e=>{
     if(e.target.id!=='editf') return; e.preventDefault();
     const name=$('#ep-name').value.trim(), err=$('#eperr');
     if(name.length<2){err.textContent='Add your full name so travellers know who they\'re meeting.'; err.hidden=false; return}
-    const u=me(); u.name=name; if(photo) u.photo=photo; else delete u.photo; if(cover) u.cover=cover; else delete u.cover; store.set('user',u); window.__u=u;
+    const u=me(); u.name=name; if(photo) u.photo=photo; else delete u.photo;
+    if(ban.changed){
+      if(ban.kind==='img'){if(cover) u.cover=cover; else delete u.cover; delete u.coverKind; delete u.coverY; delete u.coverStart; bput('banner',null)}
+      else {const sv=e.target.querySelector('.btn-primary'); sv.disabled=true; const ok=await bput('banner',ban.blob); sv.disabled=false;
+        if(!ok){err.textContent="Couldn't save that banner on this device. Try a smaller file."; err.hidden=false; return}
+        u.cover='media:'+Date.now().toString(36); u.coverKind=ban.kind; u.coverY=Math.round(ban.y); u.coverStart=ban.start;
+        if(BAN.url&&BAN.url!==ban.url) URL.revokeObjectURL(BAN.url); BAN.id=u.cover; BAN.url=ban.url; ban.url=null}
+    }
+    store.set('user',u); window.__u=u;
     const pace=($('[data-eppace][aria-pressed="true"]')||{}).dataset; const ints=$$('[data-epint][aria-pressed="true"]').map(x=>x.dataset.epint);
     S.profile.gender=$('#ep-gen').value; S.profile.bio=$('#ep-bio').value.trim(); S.profile.langs=$('#ep-lang').value.trim(); S.profile.tags=[(pace?pace.eppace:'Relaxed')+' pace',...ints];
     location.hash='profile'; demoToast('profile updated on this device only.');
