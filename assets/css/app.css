@@ -1,7 +1,7 @@
 /* Member app: shell (sidebar, top bar, tab bar) and every app screen — feed, explore, trip details, planner, profile, create, messages, communities — plus the toast. */
 /* ===== APP SHELL ===== */
 .app{display:grid; grid-template-columns:248px minmax(0,1fr); min-height:100vh}
-.side{position:sticky; top:0; height:100vh; padding:22px 14px; border-right:1px solid var(--line); display:flex; flex-direction:column; gap:6px; background:var(--surface)}
+.side{position:sticky; top:0; height:100vh; height:100dvh; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:22px 14px; border-right:1px solid var(--line); display:flex; flex-direction:column; gap:6px; background:var(--surface)}
 .side .brand{padding:6px 10px 18px}
 .side a,.side button.nl{display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:14px; text-decoration:none; font-weight:500; color:var(--muted); border:0; background:none; cursor:pointer; text-align:left; width:100%; font-size:15.5px}
 .side a:hover,.side button.nl:hover{background:var(--chip); color:var(--fg)}
@@ -18,6 +18,20 @@
 .side .me{margin-top:auto; display:flex; align-items:center; gap:10px; padding:10px; border-radius:16px; background:var(--chip)}
 .me b{display:block; font-size:14px; line-height:1.2}
 .me small{color:var(--muted); font-size:12px}
+/* Desktop: the sidebar is pinned to the left edge and never moves when the page scrolls (team request, 1 Dec). */
+@media (min-width:861px){
+  .app{grid-template-columns:minmax(0,1fr); padding-left:248px}
+  .side{position:fixed; top:0; left:0; bottom:0; width:248px; height:auto; z-index:20}
+  .app.focus{padding-left:0}
+}
+/* Short laptop windows: tighter menu so everything fits without the sidebar scrolling */
+@media (min-width:861px) and (max-height:760px){
+  .side{padding:14px 12px; gap:2px}
+  .side .brand{padding:4px 10px 10px}
+  .side a,.side button.nl{padding:8px 12px}
+  .side a.create{margin-block:4px 8px}
+  .side .me{padding:8px}
+}
 .topbar{display:none}
 .tabbar{display:none}
 .main{min-width:0; padding:28px clamp(16px,3vw,40px) 80px}
