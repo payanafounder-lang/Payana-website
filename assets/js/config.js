@@ -20,6 +20,11 @@ const PAYANA_CONFIG = Object.freeze({
   // Base URL of the future backend API. Unused in demo mode.
   apiBaseUrl: '',
 
+  // Google Calendar: OAuth client ID (Google Cloud → APIs & Services → Credentials →
+  // OAuth client ID, type "Web application"). Empty = connecting is simulated.
+  // Setup steps: docs/GOOGLE-CALENDAR.md. A client ID is public, not a secret.
+  googleClientId: '',
+
   // Feature switches. Anything not built yet stays false.
   features: Object.freeze({
     realAuth: false,      // Real sign-up / log-in (managed auth provider)

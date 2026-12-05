@@ -7,6 +7,7 @@ The demo stores records as short arrays/objects (see `assets/js/data/demo/`). Be
 ```js
 { id:'coorg', name:'Coorg', img:6046, km:265,
   dates:'Sat 7 – Sun 8 Nov', len:'day'|'weekend'|'long',
+  start:'2026-11-07', end:'2026-11-08',   // real dates (last day inclusive); used by the calendar and Google Calendar
   budget:4200,               // ₹ per person, estimate
   pace:'Relaxed'|'Active', seats:'4 of 6', group:6,
   fit:'strong'|'good'|'partial',   // demo only: will be computed per viewer
