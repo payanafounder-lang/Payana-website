@@ -27,6 +27,7 @@ Everything in this build runs only in the visitor's browser. Nothing is sent to 
 | Verification: selfie, DigiLocker, ID upload | Simulated; nothing is captured or uploaded. Aadhaar card photos are not accepted | Liveness vendor; DigiLocker via a registered requester or KYC partner; delete ID photos after review |
 | Reviews (stars, travel again, written) | Page only; profile reviews are sample data | Reviews table; always public; report + one reply; moderation queue |
 | Cancel trip / hand over hosting / leave trip | Page only; reason required; nobody is told | Notify the group; handover needs the new host to accept within 24 h |
+| Trip calendar and Google Calendar | Calendar works on your trips. "Add to Google Calendar" really opens Google Calendar with the trip filled in. Connecting, auto-add, date updates and removals are simulated (nothing reaches Google) | Set `googleClientId` in `config.js` for real browser-side sync; for production move it to the server with stored refresh tokens (see docs/GOOGLE-CALENDAR.md) |
 | Women-only trips | Uses the optional gender field and the selfie check in this browser | Server-side rule; lawyer to review the wording |
 | Notifications, search, saved, invite | Sample data; actions on the page only | Backend, push/email/SMS (see docs/MESSAGES.md) |
 | Support chat, appeal, feedback | Automatic sample replies; nothing is sent | Support inbox / ticketing; appeals reviewed by a second person |

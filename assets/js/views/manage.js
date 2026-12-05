@@ -23,7 +23,7 @@ function manage(id){
   return `<div class="ph"><div><h1>Manage: ${esc(t.name)}</h1><p>${t.dates} · ${t.seats} spots · <span class="pill p-ok">${st==='hosting'?'You\'re the host':'Demo: host view'}</span></p></div><a class="btn btn-line btn-sm" href="#trip-${t.id}">View trip page</a></div>
    <div class="mg-grid"><form class="card sec" id="mgf"><h2>Edit trip details</h2>
      <label class="in" for="mg-name">Trip name<input id="mg-name" value="${esc(t.name)}"></label>
-     <div class="row2"><label class="in" for="mg-dates">Dates<input id="mg-dates" value="${esc(t.dates)}"></label><label class="in" for="mg-bud">Budget per person (₹)<input id="mg-bud" type="number" min="500" step="100" value="${t.budget}"></label></div>
+     <div class="row2">${CalendarService.has(t)?`<div class="row2" style="gap:8px"><label class="in" for="mg-start">Start date<input id="mg-start" type="date" value="${t.start}"></label><label class="in" for="mg-end">End date<input id="mg-end" type="date" value="${CalendarService.endOf(t)}"></label></div>`:`<label class="in" for="mg-dates">Dates<input id="mg-dates" value="${esc(t.dates)}"></label>`}<label class="in" for="mg-bud">Budget per person (₹)<input id="mg-bud" type="number" min="500" step="100" value="${t.budget}"></label></div>
      <div class="row2"><label class="in" for="mg-grp">Group size<select id="mg-grp">${[2,3,4,5,6,8,10,12].map(n=>`<option ${n===t.group?'selected':''}>${n}</option>`).join('')}</select></label>
       <label class="in" for="mg-pace">Pace<select id="mg-pace">${['Relaxed','Balanced','Active'].map(p=>`<option ${p===t.pace?'selected':''}>${p}</option>`).join('')}</select></label></div>
      <label class="in" for="mg-who">Who can join<select id="mg-who">${WHO_JOIN.map(([k,l])=>`<option value="${k}" ${(t.who||'all')===k?'selected':''}>${l}</option>`).join('')}</select></label>
@@ -73,10 +73,10 @@ bind.manage=id=>{
     const inv=e.target.closest('[data-invite]'); if(inv){typeof openInvite==='function'?openInvite(inv.dataset.invite):demoToast('invites come in version 1.5')}
   });
   v.addEventListener('submit',e=>{e.preventDefault();
-    if(e.target.id==='mgf'){const n=$('#mg-name').value.trim(); if(!n) return; t.name=n; t.dates=$('#mg-dates').value.trim()||t.dates; t.budget=+$('#mg-bud').value||t.budget; t.group=+$('#mg-grp').value; t.pace=$('#mg-pace').value; t.who=$('#mg-who').value; t.rules=$('#mg-rules').value; route(); demoToast('trip updated on this page only. Nobody was notified.')}
+    if(e.target.id==='mgf'){const n=$('#mg-name').value.trim(); if(!n) return; t.name=n; let moved=false; if($('#mg-start')){const a=$('#mg-start').value, b=$('#mg-end').value||a; if(!a||b<a) return demoToast('pick a start date, and an end date on or after it.'); moved=a!==t.start||b!==CalendarService.endOf(t); t.start=a; t.end=b; t.dates=CalendarService.label(a,b)} else t.dates=$('#mg-dates').value.trim()||t.dates; t.budget=+$('#mg-bud').value||t.budget; t.group=+$('#mg-grp').value; t.pace=$('#mg-pace').value; t.who=$('#mg-who').value; t.rules=$('#mg-rules').value; route(); demoToast('trip updated on this page only. Nobody was notified.'); CalendarService.tripUpdated(t)}
     if(e.target.id==='mgcx'){const r=$('input[name=cxr]:checked'), m=$('#mg-msg').value.trim(); if(!r) return err('#mgerr','Pick a reason. The group sees it.'); if(m.length<5) return err('#mgerr','Write a short message to the group.');
-      t.cancelled={reason:CANCEL_REASONS[+r.value],msg:m}; S.joined[t.id]='cancelled'; store.set('joined',S.joined); mgPanel=null; route()}
+      t.cancelled={reason:CANCEL_REASONS[+r.value],msg:m}; S.joined[t.id]='cancelled'; store.set('joined',S.joined); mgPanel=null; route(); CalendarService.tripRemoved(t)}
     if(e.target.id==='mglv'){if(!$('input[name=lvr]:checked')) return err('#lverr','Pick a reason so the group can plan.'); delete S.joined[t.id]; store.set('joined',S.joined); if(!S.left.includes(t.id)){S.left.push(t.id); store.set('left',S.left)}
-      if(S.planTrip===t.id){S.planTrip='coorg'; store.set('planTrip','coorg')} location.hash='mytrips'; demoToast(`you left the ${t.name} trip on this page only. Nobody was told. Live: the group sees your reason in the trip chat.`)}
+      if(S.planTrip===t.id){S.planTrip='coorg'; store.set('planTrip','coorg')} location.hash='mytrips'; demoToast(`you left the ${t.name} trip on this page only. Nobody was told. Live: the group sees your reason in the trip chat.`); CalendarService.tripRemoved(t)}
   });
 };

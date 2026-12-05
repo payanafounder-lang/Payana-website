@@ -41,6 +41,8 @@ function draftTrip(){
     people:[[me().name,'Host',true]],a,b,dest,who:($('input[name=nt-who]:checked')||{}).value||'all',selfieOnly:$('#nt-ver').checked,dry:$('#nt-dry').checked};
 }
 bind.newtrip=()=>{
+  // Opened from a date on the trip calendar: start (and end) on that day.
+  if(S.ntPrefill){$('#nt-start').value=S.ntPrefill.start; $('#nt-end').value=S.ntPrefill.start; S.ntPrefill=null}
   const v=$('#view'), prev=()=>{const t=draftTrip(); $('#ntprev').innerHTML=tripCard(t,false).replace('class="trip"','class="trip" style="min-height:400px;pointer-events:none"')};
   prev();
   v.addEventListener('input',prev);
@@ -53,9 +55,9 @@ bind.newtrip=()=>{
   $('#ntf').addEventListener('submit',e=>{e.preventDefault(); const t=draftTrip(), err=$('#nterr'); let m='';
     if(!t.dest) m='Add a destination.'; else if(!t.a||!t.b) m='Pick a start and end date.'; else if(t.b<t.a) m='The end date is before the start date.'; else if(t.budget<500) m='Add a budget per person of at least ₹500.';
     if(m){err.textContent=m; err.hidden=false; err.scrollIntoView({block:'center'}); return}
-    delete t.a; delete t.b; delete t.dest;
+    t.start=t.a; t.end=t.b; delete t.a; delete t.b; delete t.dest;
     TRIPS.unshift(t); S.joined[t.id]='hosting'; store.set('joined',S.joined);
     HOSTREQ[t.id]=demoCopy(S.hostRequests);
-    location.hash='trip-'+t.id; demoToast('trip published on this page only (gone after reload). Two sample join requests added.');
+    location.hash='trip-'+t.id; demoToast('trip published on this page only (gone after reload). Two sample join requests added.'); CalendarService.tripAdded(t);
   });
 };

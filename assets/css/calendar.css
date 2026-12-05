@@ -1,0 +1,82 @@
+/* Trip calendar (#calendar) and Google Calendar buttons. Colours come from base.css tokens, so Dark, Light
+   and Liquid Glass all work. Bars: Going = terracotta, Hosting = leaf green, Waiting = dashed outline. */
+.segtabs{display:inline-flex; gap:4px; padding:4px; border-radius:999px; background:var(--chip); margin-bottom:18px}
+.segtabs a{display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:999px; text-decoration:none; font-weight:700; font-size:14px; color:var(--muted)}
+.segtabs a .i{width:18px; height:18px}
+.segtabs a[aria-selected="true"]{background:var(--surface); color:var(--fg); box-shadow:0 2px 8px rgba(0,0,0,.08)}
+
+.calgrid{display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:22px; align-items:start}
+.calside{display:grid; gap:16px; min-width:0; position:sticky; top:24px}
+.calside > .sec > *{min-width:0}
+@media (max-width:960px){.calgrid{grid-template-columns:1fr} .calside{position:static}}
+
+.cal{padding:18px; min-width:0}
+.calhead{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px}
+.calhead h2{font-size:24px}
+.calnav{display:flex; gap:6px; align-items:center}
+.calarrow{width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--fg); font:700 22px/1 var(--f-body); cursor:pointer; display:grid; place-items:center; padding-bottom:3px}
+.calarrow:hover{background:var(--chip)}
+.calwk,.calcells{display:grid; grid-template-columns:repeat(7,minmax(0,1fr))}
+.calwk span{font:500 11px/1 var(--f-mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding:6px 8px}
+.calcells{border-top:1px solid var(--line); border-left:1px solid var(--line); border-radius:14px; overflow:hidden}
+.calcell{position:relative; min-height:96px; min-width:0; padding:6px 0 8px; border:0; border-right:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--surface); color:var(--fg); text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:4px; font:inherit}
+.calcell:hover{background:var(--surface-2)}
+.calcell.out{background:var(--bg); color:var(--muted)}
+.calcell.out .calbars{opacity:.55}
+.calcell.past .caln{color:var(--muted)}
+.caln{font:600 14px/1 var(--f-body); width:28px; height:28px; display:grid; place-items:center; border-radius:50%; margin-left:6px; font-variant-numeric:tabular-nums}
+.calcell.today .caln{background:var(--terra); color:#FBF3E6}
+.calcell.sel{box-shadow:inset 0 0 0 2px var(--accent); z-index:1}
+.calcell.sel:not(.today) .caln{background:var(--chip)}
+.calbars{display:grid; gap:3px; min-width:0}
+.calbar{display:block; height:20px; min-width:0; margin:0 -1px; background:var(--terra); color:#FBF3E6; font:700 11.5px/20px var(--f-body); overflow:hidden; white-space:nowrap}
+.calbar span{display:block; padding:0 6px; overflow:hidden; text-overflow:ellipsis}
+.calbar.s{margin-left:4px; border-top-left-radius:6px; border-bottom-left-radius:6px}
+.calbar.e{margin-right:4px; border-top-right-radius:6px; border-bottom-right-radius:6px}
+.calbar.cal-host{background:var(--leaf)}
+.calbar.cal-req{background:var(--warn-bg); color:var(--warn-fg); box-shadow:inset 0 0 0 1.5px var(--warn-fg); background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(122,78,0,.12) 6px 9px)}
+.calmore{font-size:11px; color:var(--muted); padding-left:8px; font-weight:600}
+.caldots{display:none}
+.calkey{display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; font-size:13px; color:var(--muted)}
+.calkey span{display:inline-flex; align-items:center; gap:6px}
+.calkey i,.calchip,.caldots i{display:inline-block; width:12px; height:12px; border-radius:4px; background:var(--terra); flex:none}
+.calkey i.cal-host,.calchip.cal-host,.caldots i.cal-host{background:var(--leaf)}
+.calkey i.cal-req,.calchip.cal-req,.caldots i.cal-req{background:var(--warn-bg); box-shadow:inset 0 0 0 1.5px var(--warn-fg)}
+/* Phones: day numbers with coloured dots instead of named bars. */
+@media (max-width:640px){
+  .cal{padding:12px}
+  .calhead h2{font-size:20px}
+  .calwk span{padding:6px 0; text-align:center; letter-spacing:.04em}
+  .calcell{min-height:58px; align-items:center; padding:5px 0}
+  .caln{margin:0}
+  .calbars{display:none}
+  .caldots{display:flex; gap:3px}
+  .caldots i{width:7px; height:7px; border-radius:50%}
+}
+
+.calitem{display:grid; gap:10px; padding-top:14px; border-top:1px dashed var(--line)}
+.calcover{position:relative; display:block; border-radius:14px; overflow:hidden; aspect-ratio:16/7; max-width:100%}
+.calcover img{width:100%; height:100%; object-fit:cover}
+.calcover .pill{position:absolute; left:10px; top:10px}
+.calinfo{display:grid; gap:2px}
+.calname{font:800 22px/1.1 var(--f-display)}
+.calname a{text-decoration:none}
+.calinfo small{color:var(--muted); font-size:13.5px}
+.calplan{padding:10px 12px; border-radius:12px; background:var(--surface-2); font-size:14px}
+.calplan ul{margin:6px 0 0; padding-left:18px; color:var(--muted)}
+.calsynced{display:flex; align-items:center; gap:6px; margin:0; font-size:13.5px; font-weight:600; color:var(--ok-fg)}
+.calsynced .i{width:16px; height:16px}
+.calconn{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0}
+.calconn small{color:var(--muted)}
+.calconn .i{width:14px; height:14px}
+.calup{display:grid; gap:6px}
+.calrow{display:flex; align-items:center; gap:10px; width:100%; padding:8px; border-radius:14px; border:0; background:none; cursor:pointer; text-align:left; color:var(--fg); font:inherit}
+.calrow:hover{background:var(--chip)}
+.calrow img{width:48px; height:48px; border-radius:10px; object-fit:cover; flex:none}
+.calrow span{flex:1; min-width:0; display:grid}
+.calrow small{color:var(--muted); font-size:13px}
+.gcal{gap:8px}
+.gcal-ic{width:18px; height:18px; flex:none}
+/* Trip page strip: "Add to Google Calendar" under the join box. */
+.calstrip{display:grid; gap:8px; padding-top:12px; border-top:1px dashed var(--line)}
+.calstrip .hint{margin:0; font-size:13px}

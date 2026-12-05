@@ -211,3 +211,12 @@ Every page (126) opened at 320, 360, 412, 768, 1024 and 1440 px, and every butto
 - Hidden on the landing page, public pages and full-screen steps (safety consent, welcome steps). "Reduce transparency" makes it solid; "Reduce motion" on the phone turns off the springs, sweep and pulsing.
 - Demo: live things come from the sample data. Live: same three sources from the API, refreshed by push.
 - Code: new `assets/css/island.css`, `assets/js/components/island.js`; `core/router.js` calls `island.refresh()` after each screen change. Asset versions bumped to `?v=20261205b`.
+
+## Trip calendar and Google Calendar — 5 December 2026
+- **My trips › Calendar** (`#calendar`): a **List / Calendar** switch at the top of My trips. Month view of your trips: Going (terracotta), Hosting (green), Waiting for approval (dashed). Today is marked; arrows and Today move between months. On phones, coloured dots replace the trip names.
+- **Tap a date** to see that day: each trip's photo, status, dates, "Day 2 of 3", that day of the plan, and Trip details / Trip planner / Trip day buttons. An empty future date offers **Create a trip starting this day** (the date is filled in for you).
+- **Upcoming trips** list beside the calendar. With no upcoming trips it offers your last trip and Find a trip.
+- **Google Calendar**: Connect once and new trips are added by themselves when you **create a trip** or a host **approves** your request; **changed dates** move the event; **leaving** or a **cancelled** trip removes it. Switch "Add new trips automatically" off any time, add all upcoming trips in one tap, or disconnect (events already added stay). Trip pages you're going on or hosting show **Add to Google Calendar** or "In your Google Calendar". Past trips and pending requests are never added.
+- Demo: connecting and syncing are simulated ("Demo:" messages); the **Add to Google Calendar** button really opens Google Calendar with the trip filled in. Real sync needs a Google client ID in `config.js`; production should sync from the server. Setup and launch steps: `docs/GOOGLE-CALENDAR.md`.
+- Trips now have real `start` / `end` dates (demo trips match their November labels). **Manage trip** edits dates with date pickers.
+- Code: new `services/calendar.js`, `views/calendar.js`, `css/calendar.css`; small hooks in `create-trip.js`, `trip-details.js`, `manage.js`, `my-trips.js`, `core/router.js`, `config.js`; calendar icon in `index.html`. Asset versions bumped to `?v=20261205c`.

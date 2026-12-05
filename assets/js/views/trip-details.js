@@ -16,13 +16,18 @@ function trip(id){
    <section class="card sec"><h2 style="font-size:18px">Safety tips</h2><ul class="tips"><li>Chat with the group in the app before you travel.</li><li>Share the itinerary with a trusted contact.</li><li>Meet in a public place for the first time.</li></ul><button class="linkbtn" style="justify-self:start;font-size:14px" data-report>Report this trip</button></section>
   </aside></div>`;
 }
+// Google Calendar line on a trip you're going on or hosting (see views/calendar.js).
+function tripCalStrip(t){
+  if(!CalendarService.has(t)||CalendarService.endOf(t)<CalendarService.today()) return '';
+  return `<div class="calstrip" id="tcal">${calGBtn(t)}<p class="hint">${CalendarService.state().connected?'':'Or <a class="linkbtn" href="#calendar">connect Google Calendar</a> to add trips automatically. '}<a class="linkbtn" href="#calendar">See it on your trip calendar →</a></p></div>`;
+}
 function reqBox(t,st){
   if(st==='hosting'){const rq=HOSTREQ[t.id]||[];
     return `<div class="statusbox p-ok"><b>You're hosting this trip</b><span>It's live in Explore. You approve who joins.</span></div>
      <h2 style="font-size:18px">Join requests · ${rq.length}</h2>
      ${rq.length?rq.map((p,i)=>`<div class="person">${av(p[0],i+1)}<div><b>${p[0]}<span class="vf">✓</span></b><small>${p[1]}</small></div><div class="btns"><button class="btn btn-primary btn-sm" data-happ="${i}">Approve</button><button class="btn btn-line btn-sm" data-hdec="${i}" aria-label="Decline">✕</button></div></div>`).join(''):'<p style="color:var(--muted);font-size:14px">No pending requests right now.</p>'}
-     <a class="btn btn-primary" href="#plan" data-plan="${t.id}">Open trip planner</a><a class="btn btn-soft" href="#manage-${t.id}">Manage trip</a><button class="btn btn-line" data-share-trip>${I('share')}Share this trip</button><a class="linkbtn muted" style="font-size:13px" href="#t-${t.id}">See what visitors see →</a>`}
-  if(st==='approved') return `<div class="statusbox p-ok"><b>You're in!</b><span>${t.host} approved your request. The group chat and planner are open.</span></div><a class="btn btn-primary" href="#plan" data-plan="${t.id}">Open trip planner</a><a class="linkbtn" style="font-size:14px" href="#manage-${t.id}">Leave trip</a>`;
+     <a class="btn btn-primary" href="#plan" data-plan="${t.id}">Open trip planner</a><a class="btn btn-soft" href="#manage-${t.id}">Manage trip</a><button class="btn btn-line" data-share-trip>${I('share')}Share this trip</button><a class="linkbtn muted" style="font-size:13px" href="#t-${t.id}">See what visitors see →</a>${tripCalStrip(t)}`}
+  if(st==='approved') return `<div class="statusbox p-ok"><b>You're in!</b><span>${t.host} approved your request. The group chat and planner are open.</span></div><a class="btn btn-primary" href="#plan" data-plan="${t.id}">Open trip planner</a><a class="linkbtn" style="font-size:14px" href="#manage-${t.id}">Leave trip</a>${tripCalStrip(t)}`;
   if(st==='requested') return `<div class="statusbox p-warn"><b>Request sent</b><span>${t.host} and the group will review it. Most hosts reply within a day.</span></div><button class="btn btn-soft" data-approve>Demo: host approves</button><button class="linkbtn" style="font-size:14px" data-cancel>Cancel request</button>`;
   if(t.who==='women'&&!(S.profile.gender==='Woman'&&vState().selfie)) return `<h2>Women-only trip</h2><p class="hint">${esc(t.host)} made this trip for women. Only people whose profile says woman, and who have passed the selfie check, can request to join.</p>
    <div class="note"><p>${S.profile.gender==='Woman'?'Your profile says woman.':'Add your gender in <a class="linkbtn" href="#editprofile">Edit profile</a>.'}<br>${vState().selfie?'Selfie check done.':'Take the <a class="linkbtn" href="#verify">selfie check</a>.'}</p></div><p class="hint" style="font-size:13px">Something doesn't look right about this trip? <button class="linkbtn" data-report2>Report it</button></p>`;
@@ -34,7 +39,8 @@ function reqBox(t,st){
 bind.trip=id=>{const t=T(id)||TRIPS[0]; const sec=$('#reqsec');
   sec.addEventListener('submit',e=>{e.preventDefault(); if(!$('#jrules').checked){$('#jerr').textContent='Tick the box to agree to the rules.'; $('#jerr').hidden=false; return} S.joined[t.id]='requested'; store.set('joined',S.joined); sec.innerHTML=reqBox(t,'requested'); demoToast('request recorded on this device only. Nothing was sent to '+t.host+'.')});
   sec.addEventListener('click',e=>{
-    if(e.target.closest('[data-approve]')){S.joined[t.id]='approved'; store.set('joined',S.joined); sec.innerHTML=reqBox(t,'approved'); demoToast(`simulated approval from ${t.host}. Welcome to the group!`)}
+    const ga=e.target.closest('[data-gadd]'); if(ga){ga.disabled=true; CalendarService.add(t).then(()=>{toast((CalendarService.isLive()?'':'Demo: ')+t.name+' added to Google Calendar'); const c=$('#tcal'); if(c) c.outerHTML=tripCalStrip(t)},err=>{ga.disabled=false; toast(err.message)}); return}
+    if(e.target.closest('[data-approve]')){S.joined[t.id]='approved'; store.set('joined',S.joined); sec.innerHTML=reqBox(t,'approved'); demoToast(`simulated approval from ${t.host}. Welcome to the group!`); CalendarService.tripAdded(t).then(()=>{const c=$('#tcal'); if(c) c.outerHTML=tripCalStrip(t)})}
     if(e.target.closest('[data-cancel]')){delete S.joined[t.id]; store.set('joined',S.joined); sec.innerHTML=reqBox(t)}
     const pl=e.target.closest('[data-plan]'); if(pl){S.planTrip=pl.dataset.plan; store.set('planTrip',S.planTrip)}
     const ha=e.target.closest('[data-happ]'), hd=e.target.closest('[data-hdec]');
