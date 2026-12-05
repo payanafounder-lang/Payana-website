@@ -31,18 +31,18 @@ function route(){
   $$('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===base||((base==='trip'||base==='communities'||base==='community')&&a.dataset.nav==='explore')||((base==='plan'||base==='newtrip')&&a.dataset.nav==='mytrips')||((base==='settings'||base==='editprofile')&&a.dataset.nav==='profile')||(base==='story'&&a.dataset.nav==='create')));
   const old=$('#view'), v=old.cloneNode(false); old.replaceWith(v);
   v.innerHTML=`<div class="page">${screens()[base](arg)}</div>`; bind[base]&&bind[base](arg);
-  updateBadges();
+  updateBadges(); island.refresh();
   scrollTo({top:0,behavior:'instant'});
 }
 function showPublic(base,arg){
-  $('#landing').hidden=true; $('#app').hidden=true; $('#public').hidden=false; document.body.classList.remove('in-app');
+  $('#landing').hidden=true; $('#app').hidden=true; $('#public').hidden=false; document.body.classList.remove('in-app'); island.refresh();
   $('#pubcta').innerHTML=authed()?`<a class="btn btn-primary btn-sm" href="#feed">Open Payana</a>`:`<button class="btn btn-line btn-sm" data-open="login">Log in</button><button class="btn btn-primary btn-sm" data-open="signup">Sign up free</button>`;
   $$('#pubcta [data-open]').forEach(b=>b.addEventListener('click',()=>openM(b.dataset.open)));
   const old=$('#pview'), v=old.cloneNode(false); old.replaceWith(v);
   v.innerHTML=screens()[base](arg); bind[base]&&bind[base](arg);
   scrollTo({top:0,behavior:'instant'});
 }
-function showLanding(){$('#app').hidden=true; $('#public').hidden=true; $('#landing').hidden=false; document.body.classList.remove('in-app');
+function showLanding(){$('#app').hidden=true; $('#public').hidden=true; $('#landing').hidden=false; document.body.classList.remove('in-app'); island.refresh();
   $('#navcta').innerHTML=authed()?`<a class="btn btn-primary" href="#feed">Open Payana</a>`:`<button class="btn btn-glass login" data-open="login">Log in</button><button class="btn btn-primary" data-open="signup">Sign up free</button>`;
   $$('#navcta [data-open]').forEach(b=>b.addEventListener('click',()=>openM(b.dataset.open)));
   const h=location.hash.slice(1); if(h&&h!=='top'){const el=document.getElementById(h); el&&el.closest('#landing')&&setTimeout(()=>el.scrollIntoView(),0)}
