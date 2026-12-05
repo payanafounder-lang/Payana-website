@@ -30,7 +30,7 @@ function postGrid(items,who){return `<div class="pgridimg masonry">${items.map((
 function findPost(id){const all=[...S.posts,...(S.gridPosts||[])], hit=all.find(x=>String(x.id)===String(id)); if(hit) return hit;
   const m=/^g(\d+)-(.+)$/.exec(id||''); if(m){const sl=m[2], names=[me().name,...S.friends.map(f=>f[0]),...Object.values(S.people||{}).map(p=>p.name)];
     const who=names.find(n=>slug(n)===sl)||(typeof personData==='function'?personData(sl).name:sl), n=+m[1];
-    const entry=[...S.myPosts,...S.profile.tagged].find(e=>Array.isArray(e)&&e[0]===n)||n; return gridPost(entry,who)}
+    const entry=[...S.myPosts,...S.profile.tagged,...Object.values(S.people||{}).flatMap(q=>[...(q.grid||[]),...(q.tagged||[])])].find(e=>Array.isArray(e)&&e[0]===n)||n; return gridPost(entry,who)}
   return null}
 function post(id){
   if(S.cmPost!==id){S.cmReplyTo=null; S.cmPost=id}
