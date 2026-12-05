@@ -1,0 +1,129 @@
+/* ---------- Payana Island (phones only) ----------
+   A Dynamic Island-style pill under the phone top bar. It shows live things (your upcoming
+   trip, unread messages, new notifications) and opens into a Liquid Glass card when tapped.
+   PHONES ONLY: hidden on every screen wider than 860 px (the same breakpoint that swaps the
+   desktop sidebar for the phone top bar), so the desktop / laptop layout never changes.
+   Always uses the Liquid Glass look, whatever the appearance mode. */
+
+.island,.island-scrim{display:none}
+
+@media (max-width:860px){
+  body.has-island .app:not(.focus) .main{padding-top:68px}
+
+  .island-scrim{display:block; position:fixed; inset:0; z-index:28; background:rgba(12,6,3,.28);
+    opacity:0; pointer-events:none; transition:opacity .35s ease}
+  .island-scrim.on{opacity:1; pointer-events:auto}
+  :root[data-theme="light"] .island-scrim{background:rgba(42,26,19,.18)}
+
+  .island{
+    --iw:180px; --ih:40px;                         /* set by island.js from the content */
+    --spring:cubic-bezier(.22,1.28,.36,1);
+    display:block; position:fixed; z-index:29; left:50%;
+    top:calc(env(safe-area-inset-top,0px) + 70px);
+    width:var(--iw); height:var(--ih); max-width:calc(100vw - 24px);
+    transform:translateX(-50%); border-radius:calc(var(--ih) / 2);
+    color:#FFF8EE; overflow:hidden; isolation:isolate; cursor:pointer;
+    /* Liquid Glass: smoked see-through glass, strong blur, bright rim, soft drop shadow */
+    background:rgba(24,13,8,.40);
+    -webkit-backdrop-filter:blur(24px) saturate(185%) brightness(.92); backdrop-filter:blur(24px) saturate(185%) brightness(.92);
+    border:1px solid rgba(255,248,238,.30);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.10),
+               inset 0 0 0 .5px rgba(255,255,255,.08), 0 14px 34px -12px rgba(10,4,2,.60);
+    text-shadow:0 1px 2px rgba(0,0,0,.35);
+    transition:width .55s var(--spring), height .55s var(--spring), border-radius .55s var(--spring),
+               transform .45s var(--spring), opacity .3s ease, top .45s var(--spring);
+    -webkit-tap-highlight-color:transparent; touch-action:pan-y}
+  /* specular highlight: a curved shine across the top edge, like light on real glass */
+  .island::before{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
+    background:
+      radial-gradient(120% 70% at 50% -20%, rgba(255,255,255,.34), rgba(255,255,255,0) 60%),
+      linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.02) 45%, rgba(255,255,255,.08))}
+  /* a slow light sweep so the glass feels alive (stops with reduced motion) */
+  .island::after{content:""; position:absolute; top:0; bottom:0; left:-60%; width:45%; z-index:-1; pointer-events:none;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.16), transparent);
+    transform:skewX(-18deg); animation:isl-sheen 7s ease-in-out 1.2s infinite}
+  @keyframes isl-sheen{0%,70%{left:-60%} 100%{left:130%}}
+
+  .island[hidden]{display:none}
+  .island.away{transform:translate(-50%,-78px) scale(.82); opacity:0; pointer-events:none}
+  .island.pop{animation:isl-pop .6s var(--spring)}
+  @keyframes isl-pop{0%{transform:translateX(-50%) scale(.9)} 45%{transform:translateX(-50%) scale(1.06)} 100%{transform:translateX(-50%) scale(1)}}
+  .island:not(.open):active{transform:translateX(-50%) scale(.95)}
+  .island:focus-visible{outline:3px solid var(--sun); outline-offset:3px}
+
+  /* ----- compact pill ----- */
+  .isl-c{position:absolute; inset:0; display:flex; align-items:center; gap:8px; padding:0 6px; white-space:nowrap;
+    transition:opacity .25s ease .12s, filter .25s ease .12s}
+  .island.open .isl-c{opacity:0; filter:blur(6px); pointer-events:none; transition-delay:0s}
+  .isl-c .isl-l{width:28px; height:28px; flex:none; border-radius:50%; display:grid; place-items:center; overflow:hidden;
+    background:rgba(255,248,238,.16); box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+  .isl-c .isl-l img{width:100%; height:100%; object-fit:cover}
+  .isl-c .isl-l svg{width:16px; height:16px}
+  .isl-c .isl-t{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; font-weight:700; font-size:13.5px; letter-spacing:.01em}
+  .isl-c .isl-r{flex:none; padding:0 8px 0 2px; font:700 12px/1 var(--f-body); color:#FFD9C4; display:flex; align-items:center; gap:6px}
+  .isl-dot{width:7px; height:7px; border-radius:50%; background:#5FD68B; box-shadow:0 0 0 3px rgba(95,214,139,.22); animation:isl-live 1.8s ease-in-out infinite}
+  .isl-dot.warm{background:#FF9A66; box-shadow:0 0 0 3px rgba(255,154,102,.25)}
+  @keyframes isl-live{50%{transform:scale(.72); opacity:.7}}
+  /* switching between live things: the old one floats up, the new one rises in */
+  .isl-c.swap{animation:isl-swap .5s var(--spring)}
+  @keyframes isl-swap{0%{opacity:0; transform:translateY(10px); filter:blur(4px)} 100%{opacity:1; transform:none; filter:none}}
+  .isl-pager{position:absolute; bottom:3px; left:50%; transform:translateX(-50%); display:flex; gap:3px}
+  .isl-pager i{width:4px; height:4px; border-radius:50%; background:rgba(255,248,238,.35); transition:width .3s, background .3s}
+  .isl-pager i.on{width:10px; border-radius:2px; background:rgba(255,248,238,.9)}
+  .island.open .isl-pager{opacity:0}
+
+  /* ----- expanded card ----- */
+  .isl-x{position:absolute; top:0; left:0; width:min(420px, calc(100vw - 24px)); padding:14px; display:grid; gap:10px;
+    opacity:0; transform:scale(.94) translateY(-6px); transform-origin:50% 0; filter:blur(8px); pointer-events:none;
+    transition:opacity .22s ease, transform .3s ease, filter .22s ease}
+  .island.open .isl-x{opacity:1; transform:none; filter:none; pointer-events:auto;
+    transition:opacity .35s ease .14s, transform .5s var(--spring) .1s, filter .35s ease .14s}
+  .isl-x a,.isl-x button{color:inherit}
+  .isl-hero{display:grid; grid-template-columns:64px minmax(0,1fr); gap:12px; align-items:center}
+  .isl-hero img{width:64px; height:64px; border-radius:18px; object-fit:cover; box-shadow:0 6px 18px -6px rgba(0,0,0,.6)}
+  .isl-hero .eyebrow{font-size:11px; letter-spacing:.12em; color:#FFB08A}
+  .isl-hero b{display:block; font:800 20px/1.15 var(--f-display); margin-top:2px}
+  .isl-hero small{display:block; color:rgba(255,248,238,.78); font-size:13px; margin-top:3px}
+  .isl-acts{display:flex; gap:8px}
+  .isl-btn{flex:1; display:inline-flex; justify-content:center; align-items:center; gap:6px; min-height:40px; padding:0 12px;
+    border-radius:999px; border:1px solid rgba(255,248,238,.28); background:rgba(255,248,238,.14);
+    font:700 13.5px/1 var(--f-body); text-decoration:none; cursor:pointer; text-shadow:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35); transition:background .2s, transform .2s}
+  .isl-btn:active{transform:scale(.96)}
+  .isl-btn.pri{background:rgba(196,85,45,.85); border-color:rgba(255,190,160,.45)}
+  .isl-btn svg{width:16px; height:16px}
+  .isl-rows{display:grid; gap:2px; border-top:1px solid rgba(255,248,238,.18); padding-top:6px}
+  .isl-row{display:grid; grid-template-columns:32px minmax(0,1fr) auto; gap:10px; align-items:center; padding:8px 4px;
+    border-radius:14px; text-decoration:none}
+  .isl-row:active{background:rgba(255,248,238,.10)}
+  .isl-row .isl-l{width:32px; height:32px; border-radius:50%; display:grid; place-items:center; background:rgba(255,248,238,.16)}
+  .isl-row .isl-l svg{width:16px; height:16px}
+  .isl-row b{display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .isl-row small{display:block; color:rgba(255,248,238,.72); font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .isl-n{min-width:22px; height:22px; padding:0 6px; border-radius:999px; display:grid; place-items:center; font:800 12px/1 var(--f-body);
+    background:#C4552D; color:#FBF3E6; text-shadow:none}
+  .isl-grab{justify-self:center; width:36px; height:4px; border-radius:2px; background:rgba(255,248,238,.35); margin-top:2px}
+
+  /* Open: a little denser so the list stays easy to read over busy photos */
+  .island.open{background:rgba(24,13,8,.56)}
+  :root[data-theme="light"] .island.open{background:rgba(42,26,19,.70)}
+  :root[data-theme="glass"] .island.open{background:rgba(38,22,15,.48)}
+
+  /* Light mode: same smoked glass, slightly darker so white text stays readable on cream */
+  :root[data-theme="light"] .island{background:rgba(42,26,19,.58)}
+  /* Liquid Glass mode: a touch clearer, to match the other glass panels */
+  :root[data-theme="glass"] .island{background:rgba(38,22,15,.30)}
+  /* Reduce transparency (Settings › Appearance): solid, no blur */
+  :root[data-glass="solid"] .island{-webkit-backdrop-filter:none; backdrop-filter:none; background:#2B1B13}
+  :root[data-glass="solid"] .island::after{display:none}
+}
+
+/* Browsers without blur: keep the island readable */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  @media (max-width:860px){.island{background:rgba(30,18,12,.9)}}}
+
+/* Reduced motion: no springs, sweeps or pulses; open/close still works with a quick fade */
+@media (prefers-reduced-motion:reduce){
+  .island::after,.isl-dot{animation:none!important}
+  .island,.isl-c,.isl-x{transition:opacity .01s!important}
+}

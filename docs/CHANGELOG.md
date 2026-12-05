@@ -201,3 +201,13 @@ Every page (126) opened at 320, 360, 412, 768, 1024 and 1440 px, and every butto
 - **Posts** and **Tagged** open in full when tapped. For private accounts you're not friends with, both tabs show "for friends only" with Add friend; Reviews is still visible.
 - Demo data: sample posts and tagged photos for Rohit S. and Ananya K.; other friends get a sample grid picked from their name. Posts from another person's grid (including multi-photo posts) still open after a reload.
 - Code: `views/person.js`, `data/demo/more.js` (`grid`, `tagged`), one line in `views/post.js` (`findPost`). Asset versions bumped to `?v=20261205a`.
+
+## Payana Island (phones only) — 5 December 2026
+- New **Dynamic Island-style pill** just under the phone top bar, always in the **Liquid Glass** look (see-through smoked glass, blur, bright rim and a slow light sweep), in Dark, Light and Liquid Glass modes.
+- **Compact:** shows one live thing at a time: your upcoming trip (photo, name, date, green "live" dot), unread messages, or new notifications. With more than one, it changes every 4.5 seconds with a smooth slide; small dots show which one you're on.
+- **Tap it:** the pill grows into a glass card with a springy animation. Upcoming trip with **Trip plan / Trip day / Chat** buttons, then the latest unread chats and notifications; each row opens the right screen. Tap outside, swipe up or press Esc to close.
+- Scrolling down tucks it up under the top bar; scrolling up brings it back. It pops gently when something new arrives.
+- **Phones only:** it only starts on screens 860 px wide or less (the same point where the desktop sidebar becomes the phone top bar) and is removed completely if the window gets wider. Desktop and laptop screens are untouched: screenshots of the home feed at 900, 1280 and 1440 px in all three modes are pixel-identical to `main`.
+- Hidden on the landing page, public pages and full-screen steps (safety consent, welcome steps). "Reduce transparency" makes it solid; "Reduce motion" on the phone turns off the springs, sweep and pulsing.
+- Demo: live things come from the sample data. Live: same three sources from the API, refreshed by push.
+- Code: new `assets/css/island.css`, `assets/js/components/island.js`; `core/router.js` calls `island.refresh()` after each screen change. Asset versions bumped to `?v=20261205b`.
