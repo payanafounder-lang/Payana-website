@@ -9,7 +9,7 @@ function trip(id){
     ${t.why.map(w=>`<li><span class="ic p-ok">✓</span>${w}</li>`).join('')}${t.miss.map(w=>`<li><span class="ic p-warn">!</span>${w}</li>`).join('')}
     ${t.km?`<li><span class="ic p-mut">${t.km}</span>km from Bengaluru</li>`:''}</ul></section>
    <section class="card sec"><h2>Rough plan</h2><div class="days">${t.plan.map(d=>`<div class="day"><small>${d[0]}</small><div><b>${d[1]}</b><ul>${d[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`).join('')}</div></section>
-   <section class="card sec"><h2>Who's going</h2>${t.people.map((p,i)=>`<div class="person">${av(p[0],i)}<div><b><a href="#u-${slug(p[0])}">${p[0]}</a>${p[2]?'<span class="vf" title="Verified">✓</span>':''}</b><small>${p[1]}</small></div>${p[2]?'<span class="pill p-ok">Verified</span>':'<span class="pill p-mut">Not verified</span>'}</div>`).join('')}</section>
+   <section class="card sec"><h2>Who's going</h2>${t.people.map((p,i)=>`<div class="person">${av(p[0],i)}<div><b><a href="#u-${slug(p[0])}">${p[0]}</a>${p[2]?'<span class="vf" title="Verified">✓</span>':''}${roleTag(p[1])}</b><small>${roleSub(p[1])}</small></div>${p[2]?'<span class="pill p-ok">Verified</span>':'<span class="pill p-mut">Not verified</span>'}</div>`).join('')}</section>
   </div>
   <aside class="reqbox" style="display:grid;gap:16px">
    <section class="card sec" id="reqsec">${reqBox(t,st)}</section>

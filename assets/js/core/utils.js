@@ -10,6 +10,9 @@ const langLine=l=>{const a=String(l||'').split(/[,/]+/).map(x=>x.trim()).filter(
 const src=x=>/^(data|blob):/.test(String(x))?x:`img/${x}.webp`;
 const rupee=n=>'₹'+n.toLocaleString('en-IN');
 const COL=['#F2C14E','#CFE3DC','#F3B49A','#E8D7C3','#BFD8F2','#D9C8F0'];
+// Trip group role: "Host · 11 trips" -> big "Host" badge after the name, "11 trips" stays small under it.
+const roleTag=r=>/^Host\b/.test(r||'')?' <span class="role-tag">Host</span>':'';
+const roleSub=r=>(r||'').replace(/^Host\s*(·\s*)?/,'')||'&nbsp;';
 const av=(n,i=0,size)=>`<span class="av" style="background:${COL[i%COL.length]}${size?`;width:${size}px;height:${size}px`:''}">${esc(n.split(' ').map(x=>x[0]).join('').slice(0,2))}</span>`;
 function toast(t){const e=$('#toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>e.hidden=true,2800)}
 // Use for any action that is only simulated in the demo (nothing is sent, saved to a server, or charged).

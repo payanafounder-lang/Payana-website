@@ -30,7 +30,7 @@ function manage(id){
      <label class="in" for="mg-rules">Group rules<textarea id="mg-rules">${esc(t.rules||'No smoking in the car. Share costs equally on the day.')}</textarea></label>
      <p class="hint">Changing dates or budget notifies everyone in the group.</p><div class="actions"><button class="btn btn-primary">Save changes</button></div></form>
     <div style="display:grid;gap:20px;align-content:start;min-width:0">
-     <section class="card sec"><h2>People · ${t.people.length}</h2>${t.people.map((p,i)=>`<div class="person">${av(p[0],i)}<div><b>${esc(p[0])}</b><small>${esc(p[1])}</small></div>${/Host/.test(p[1])?'<span class="pill p-ok">Host</span>':`<button class="btn btn-line btn-sm" data-mgrm="${esc(p[0])}">Remove</button>`}</div>`).join('')}
+     <section class="card sec"><h2>People · ${t.people.length}</h2>${t.people.map((p,i)=>`<div class="person">${av(p[0],i)}<div><b>${esc(p[0])}${roleTag(p[1])}</b><small>${roleSub(esc(p[1]))}</small></div>${/Host/.test(p[1])?'':`<button class="btn btn-line btn-sm" data-mgrm="${esc(p[0])}">Remove</button>`}</div>`).join('')}
       ${rq.length?`<h3 style="font-size:15px">Waiting for approval · ${rq.length}</h3>${rq.map((p,i)=>`<div class="person">${av(p[0],i+3)}<div><b>${esc(p[0])}</b><small>${esc(p[1])}</small></div><div class="btns"><button class="btn btn-primary btn-sm" data-mgok="${i}">Approve</button><button class="btn btn-line btn-sm" data-mgno="${i}" aria-label="Decline">✕</button></div></div>`).join('')}`:''}
       <button class="btn btn-soft btn-sm" style="justify-self:start" data-invite="${t.id}">Invite friends</button></section>
      <section class="card sec mg-plans"><h2 style="color:var(--bad-fg)">Change of plans</h2>

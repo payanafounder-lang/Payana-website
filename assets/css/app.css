@@ -99,6 +99,7 @@
 .person > div{min-width:0; flex:1}
 .person b{display:block; font-size:14.5px; line-height:1.25}
 .person small{color:var(--muted); font-size:12.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.role-tag{display:inline-block; margin-left:8px; padding:2px 9px; border-radius:999px; background:var(--leaf); color:#fff; font-size:13px; font-weight:700; line-height:1.4; vertical-align:1px; letter-spacing:.2px}
 .person .btns{display:flex; gap:6px; flex:none}
 .comm{display:flex; align-items:center; gap:10px}
 .comm img{width:44px; height:44px; border-radius:12px; object-fit:cover}

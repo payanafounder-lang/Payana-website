@@ -12,7 +12,7 @@ function tripday(id){
    <section class="card sec"><span class="eyebrow">Next · meeting point</span><h2 style="font-size:20px">${esc(plan[0]?plan[0][2]:'Meeting point')}, ${plan[0]?plan[0][1]:'6:00'}</h2><p class="hint">Gate 2, near the parking. The host's car details are in the group chat.</p>
     <div class="row2"><button class="btn btn-soft" data-td="dir">${I('pin')}Directions</button><button class="btn btn-soft" data-td="call">${I('phone')}Call ${esc(host.split(' ')[0])}</button></div></section>
    <section class="card sec"><div style="display:flex;align-items:center"><h2 style="font-size:18px">Who's here</h2><span class="hint" style="margin-left:auto">${reached} of ${d.people.length+1}</span></div>
-    ${d.people.map((p,i)=>`<div class="person">${av(p[0],i)}<div><b>${esc(p[0])}</b><small>${p[1]?'Host':'&nbsp;'}</small></div><span class="pill ${ST[p[2]][0]}">${ST[p[2]][1]}</span></div>`).join('')}
+    ${d.people.map((p,i)=>`<div class="person">${av(p[0],i)}<div><b>${esc(p[0])}${p[1]?roleTag('Host'):''}</b><small>&nbsp;</small></div><span class="pill ${ST[p[2]][0]}">${ST[p[2]][1]}</span></div>`).join('')}
     <div class="person">${av(me().name,7)}<div><b>You</b><small>&nbsp;</small></div><span class="pill ${d.me?'p-ok':'p-mut'}">${d.me?'Reached':'Not yet'}</span></div></section>
    <section class="card sec td-safe"><div class="row2"><button class="btn ${d.me?'btn-soft':'forest-btn'} td-big" data-td="reached">${d.me?'✓ You\'ve reached':'I\'ve reached'}<small>Tell the group</small></button><button class="btn btn-soft td-big" data-td="share">Share with family<small>Itinerary + group</small></button></div>
     <a class="btn danger-btn td-112" href="tel:112">${I('phone')}Emergency · call 112</a>
