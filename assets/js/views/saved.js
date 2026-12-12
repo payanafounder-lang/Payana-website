@@ -12,7 +12,7 @@ function savedBody(){
    ${items.length?`<div class="sv-grid">${items.join('')}</div>`:emptyState('save','Nothing saved yet','Tap Save on a post or a trip to keep it here for later.','<a class="btn btn-primary" href="#explore">Explore trips</a><a class="btn btn-soft" href="#feed">Home feed</a>')}`;
 }
 function savedClick(e){
-  const f=e.target.closest('[data-svf]'); if(f){S.svF=f.dataset.svf; route(); return true}
+  const f=e.target.closest('[data-svf]'); if(f){S.svF=f.dataset.svf; swapTab(profile); return true}
   const ut=e.target.closest('[data-unsave-trip]'), up=e.target.closest('[data-unsave-post]');
-  if(ut||up){e.preventDefault(); if(ut) S.savedTrips.delete(ut.dataset.unsaveTrip); else S.saved.delete(+up.dataset.unsavePost); route(); demoToast('removed from saved'); return true}
+  if(ut||up){e.preventDefault(); if(ut) S.savedTrips.delete(ut.dataset.unsaveTrip); else S.saved.delete(+up.dataset.unsavePost); swapTab(profile); demoToast('removed from saved'); return true}
 }

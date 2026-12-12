@@ -34,6 +34,40 @@ function route(){
   updateBadges(); island.refresh();
   scrollTo({top:0,behavior:'instant'});
 }
+/* Team change (12 Dec): switching profile tabs (Posts / Saved / Reviews / Tagged) swaps only what sits
+   under the tab bar. route() redraws the whole page and jumps to the top, so it isn't used here.
+   render: the screen's render function (profile or person); arg: its argument.
+   The page never moves: the scroll position stays where it was, even when the new tab is shorter,
+   focus stays on the tab that was clicked, and the cover, story ring and page animation don't replay. */
+function swapTab(render,arg){
+  const view=$('#view'), bar=view&&view.querySelector('.page > .subtabs');
+  const tmp=document.createElement('div'); tmp.innerHTML=render(arg);
+  const nbar=tmp.querySelector('.subtabs');
+  if(!bar||!nbar){route(); return}   // page changed shape (e.g. person just got blocked): full redraw
+  const page=bar.parentNode, y=scrollY;
+  // Tab buttons stay in place; only their selected state changes.
+  const nb=nbar.querySelectorAll('[role="tab"]');
+  bar.querySelectorAll('[role="tab"]').forEach((b,i)=>nb[i]&&b.setAttribute('aria-selected',nb[i].getAttribute('aria-selected')));
+  // Replace the old tab content with the new one.
+  page.style.minHeight='';
+  while(bar.nextSibling) bar.nextSibling.remove();
+  const added=[...tmp.childNodes].slice([...tmp.childNodes].indexOf(nbar)+1);
+  // While the new content settles, the browser must not anchor the scroll to it (photo tiles move as
+  // they pack, and scroll anchoring would follow them up the page). The tab bar stays the anchor.
+  added.forEach(n=>n.nodeType===1&&(n.style.overflowAnchor='none'));
+  const frag=document.createDocumentFragment(); added.forEach(n=>frag.append(n)); page.append(frag);
+  // Pack photo grids now (normally done right after drawing) so their final height is known below.
+  if(typeof masLayout==='function') page.querySelectorAll('.pgridimg.masonry:not([data-mas])').forEach(g=>{g.dataset.mas=1; masLayout(g); masRO&&masRO.observe(g)});
+  // Hand anchoring back once the tab's photos have loaded (or after 3s at most).
+  const imgs=page.querySelectorAll('.subtabs ~ * img'), wait=[...imgs].filter(i=>!i.complete).map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true}); i.addEventListener('error',r,{once:true})}));
+  Promise.race([Promise.all(wait),new Promise(r=>setTimeout(r,3000))]).then(()=>requestAnimationFrame(()=>added.forEach(n=>n.nodeType===1&&(n.style.overflowAnchor=''))));
+  // A shorter tab (or a photo grid that shrinks as its photos load) would leave the page too short for
+  // where we are, and the browser would pull it upward. Give the page a floor just tall enough for the
+  // current scroll position; it only adds space when the content is shorter (cleared on the next swap or page).
+  const top=page.getBoundingClientRect().top+scrollY, below=document.documentElement.scrollHeight-(top+page.offsetHeight);
+  page.style.minHeight=Math.max(0,Math.ceil(y+innerHeight-top-below))+'px';
+  if(scrollY!==y) scrollTo({top:y,behavior:'instant'});
+}
 function showPublic(base,arg){
   $('#landing').hidden=true; $('#app').hidden=true; $('#public').hidden=false; document.body.classList.remove('in-app'); island.refresh();
   $('#pubcta').innerHTML=authed()?`<a class="btn btn-primary btn-sm" href="#feed">Open Payana</a>`:`<button class="btn btn-line btn-sm" data-open="login">Log in</button><button class="btn btn-primary btn-sm" data-open="signup">Sign up free</button>`;
