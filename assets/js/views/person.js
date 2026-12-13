@@ -50,8 +50,8 @@ function person(sl){
 }
 bind.person=sl=>{const P=personData(sl);
   $('#view').addEventListener('click',e=>{
-    const tb=e.target.closest('[data-ptab]'); if(tb){S.pTab=tb.dataset.ptab; route(); return}
-    const st=e.target.closest('[data-pstat]'); if(st){S.pTab=st.dataset.pstat; route(); setTimeout(()=>{const s=$('.subtabs'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'})},50); return}
+    const tb=e.target.closest('[data-ptab]'); if(tb){e.preventDefault(); if(S.pTab!==tb.dataset.ptab){S.pTab=tb.dataset.ptab; swapTab(person,sl)} return}
+    const st=e.target.closest('[data-pstat]'); if(st){S.pTab=st.dataset.pstat; swapTab(person,sl); const s=$('.subtabs'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); return}
     if(e.target.closest('[data-addf]')){S.friendReq=S.friendReq||[]; S.friendReq.push(P.name); route(); demoToast('no request was sent. In the real app they need to accept it.'); return}
     const rv=e.target.closest('[data-revrep]'); if(rv){const r=P.reviews[+rv.dataset.revrep]; openReport({what:'review',name:'review by '+r.who,onSent:()=>{r.removed=true; route()}}); return}
     if(e.target.closest('[data-prep]')){e.target.closest('details').open=false; openReport({what:'person',name:P.name}); return}
